@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ритм" />
+  <meta name="theme-color" content="#050507" id="themeColorMeta" />
+  <title>Ритм — Привычки, Задачи и Календарь</title>
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23050507'/%3E%3Cpath d='M50 18 A32 32 0 1 1 22 66' fill='none' stroke='%230A84FF' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <style>
+    :root {
+      --bg: #050507;
+      --surface: rgba(24, 24, 28, 0.72);
+      --surface-solid: #16161a;
+      --surface-hover: rgba(38, 38, 44, 0.82);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f5f7;
+      --text-muted: #8e8e93;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.16);
+      --green: #30d158;
+      --orange: #ff9f0a;
+      --red: #ff453a;
+      --purple: #bf5af2;
+      --dock-bg: rgba(22, 22, 26, 0.78);
+      --pill-bg: rgba(255, 255, 255, 0.12);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5f7;
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface-solid: #ffffff;
+      --surface-hover: rgba(245, 245, 247, 0.95);
+      --border: rgba(0, 0, 0, 0.07);
+      --border-strong: rgba(0, 0, 0, 0.13);
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --dock-bg: rgba(255, 255, 255, 0.82);
+      --pill-bg: rgba(0, 0, 0, 0.07);
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Ambient Mesh Background */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.32;
+      transition: opacity 0.6s ease, transform 1s ease;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 360px; height: 360px;
+      background: radial-gradient(circle, #0a84ff, transparent 70%);
+      top: -100px; left: -80px;
+    }
+    .orb-2 {
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, #bf5af2, transparent 70%);
+      bottom: -80px; right: -80px;
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, #30d158, transparent 70%);
+      top: 40%; left: 55%;
+      opacity: 0.14;
+      animation-delay: -11s;
+    }
+    body.focus-running .orb { opacity: 0.5; }
+    [data-theme="light"] .orb { opacity: 0.18; }
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 25px) scale(1.12); }
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .splash-icon {
+      width: 78px; height: 78px;
+      border-radius: 22px;
+      background: #0a0a0e;
+      border: 1px solid rgba(255,255,255,0.12);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 18px 45px rgba(10,132,255,0.28);
+      animation: splashPop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes splashPop {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .splash-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(14px + var(--safe-top)) 18px 12px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 34px; height: 34px;
+      border-radius: 11px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-text span {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(10, 132, 255, 0.4);
+      color: var(--accent);
+    }
+
+    /* Horizontal Viewport */
+    .viewport {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+    }
+    .track {
+      display: flex;
+      width: 500%;
+      height: 100%;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .page {
+      width: 20%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 18px calc(98px + var(--safe-bottom));
+    }
+    .page-inner {
+      max-width: 940px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .page.focus-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Glass Cards */
+    .card {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.06), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover { border-color: var(--border-strong); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .hide-sm { display: none; }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .muted { color: var(--text-muted); font-size: 13px; }
+
+    /* Hero Ring */
+    .hero-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--border-strong); stroke-width: 9; }
+    .ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-label strong { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
+    .ring-label span { font-size: 11px; color: var(--text-muted); }
+
+    .hero-info h2 { font-size: 22px; font-weight: 650; letter-spacing: -0.025em; margin-bottom: 6px; }
+    .hero-info p { font-size: 14px; color: var(--text-muted); line-height: 1.45; }
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .stat-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Countdown */
+    .countdown-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .cd-time {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: var(--pill-bg); color: var(--text); border-color: var(--border); }
+    .btn-danger { background: rgba(255,69,58,0.14); color: var(--red); }
+
+    /* Lists & Checkboxes */
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    }
+    [data-theme="light"] .item { background: rgba(0,0,0,0.02); }
+    .item:hover { background: var(--surface-hover); }
+    .item.done .item-title { text-decoration: line-through; color: var(--text-muted); }
+    .item-body { flex: 1; min-width: 0; }
+    .item-title { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .check-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .check-btn.checked {
+      background: var(--green);
+      border-color: var(--green);
+      transform: scale(1.06);
+    }
+    .check-btn svg {
+      width: 14px; height: 14px;
+      stroke: #fff;
+      stroke-width: 3;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 0.28s ease;
+    }
+    .check-btn.checked svg { stroke-dashoffset: 0; }
+
+    .del-btn {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      opacity: 0.7;
+    }
+    .del-btn:hover { color: var(--red); background: rgba(255,69,58,0.12); opacity: 1; }
+
+    /* Filters */
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--pill-bg);
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .seg button.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    /* Calendar */
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .cal-head h2 { font-size: 18px; font-weight: 650; text-transform: capitalize; }
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-weekdays div { font-size: 12px; color: var(--text-muted); padding-bottom: 6px; font-weight: 500; }
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+    .cal-day:hover { background: var(--pill-bg); }
+    .cal-day.other { opacity: 0.28; }
+    .cal-day.today { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .cal-day.selected { background: var(--accent); color: #fff; }
+    .cal-day.selected .cal-dot { background: #fff; }
+    .cal-dots { display: flex; gap: 3px; height: 5px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+    /* Focus Zen Screen */
+    .focus-card {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: 34px 26px;
+    }
+    .timer-ring {
+      position: relative;
+      width: 240px;
+      height: 240px;
+    }
+    .timer-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .timer-bg { fill: none; stroke: var(--border-strong); stroke-width: 8; }
+    .timer-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s linear;
+    }
+    .timer-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-display {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+    .focus-select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Bottom Floating Dock */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(14px + var(--safe-bottom));
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+      pointer-events: none;
+      padding: 0 12px;
+    }
+    .dock {
+      pointer-events: auto;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      width: 100%;
+      max-width: 440px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+    .dock-pill {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 5);
+      border-radius: 999px;
+      background: var(--pill-bg);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .dock-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+    .dock-btn svg { width: 20px; height: 20px; }
+    .dock-btn.active { color: var(--text); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      transform: scale(0.94) translateY(10px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-backdrop.open .modal { transform: scale(1) translateY(0); }
+    .modal h3 { font-size: 18px; font-weight: 650; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .input, select.input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+
+    /* Toast Banner */
+    #toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-130%);
+      z-index: 200;
+      width: min(92vw, 390px);
+      padding: 13px 16px;
+      border-radius: 20px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    .toast-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .toast-text strong { display: block; font-size: 14px; }
+    .toast-text span { display: block; font-size: 12px; color: var(--text-muted); }
+
+    /* Install icon preview */
+    .install-preview {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--pill-bg);
+    }
+    .install-steps { font-size: 14px; line-height: 1.55; color: var(--text-muted); padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .install-steps strong { color: var(--text); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Splash -->
+  <div id="splash">
+    <div class="splash-icon">
+      <svg width="46" height="46" viewBox="0 0 100 100">
+        <path d="M50 18 A32 32 0 1 1 22 66" fill="none" stroke="#0A84FF" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="9" fill="#ffffff"/>
+      </svg>
+    </div>
+    <div class="splash-title">Ритм</div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">
+    <div class="toast-icon">🔔</div>
+    <div class="toast-text">
+      <strong id="toastTitle">Уведомление</strong>
+      <span id="toastBody">Текст напоминания</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot">
+          <svg width="20" height="20" viewBox="0 0 100 100">
+            <path d="M50 18 A32 32 0 1 1 22 66" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="10" fill="var(--text)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Ритм</h1>
+          <span id="todayDateLabel">Сегодня</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="installBtn" title="На экран Домой">📲 <span class="hide-sm">На экран</span></button>
+        <button class="icon-btn" id="notifyBtn" title="Включить пуши">🔔</button>
+        <button class="icon-btn" id="testPushBtn" title="Тест уведомления">Тест</button>
+        <button class="icon-btn" id="themeBtn" title="Сменить тему">☀️</button>
+      </div>
+    </header>
+
+    <main class="viewport">
+      <div class="track" id="track">
+        <!-- 0: Обзор -->
+        <section class="page">
+          <div class="page-inner">
+            <div class="grid-2">
+              <div class="card hero-card">
+                <div class="hero-info">
+                  <h2 id="greetingText">Привет!</h2>
+                  <p id="summaryText">Твой ритм на сегодня готов.</p>
+                  <div class="stats-row">
+                    <span class="stat-pill" id="statHabits">Привычки: 0/0</span>
+                    <span class="stat-pill" id="statTasks">Задачи: 0/0</span>
+                  </div>
+                </div>
+                <div class="ring-wrap">
+                  <svg viewBox="0 0 120 120">
+                    <circle class="ring-bg" cx="60" cy="60" r="50" />
+                    <circle class="ring-fg" id="progressRing" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                  </svg>
+                  <div class="ring-label">
+                    <strong id="progressPct">0%</strong>
+                    <span>день</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card countdown-card">
+                <div>
+                  <div class="muted">Ближайшее напоминание</div>
+                  <div class="cd-time" id="cdTime">--:--:--</div>
+                  <div class="muted" id="cdLabel">Нет активных напоминаний</div>
+                </div>
+                <div style="display:flex; gap:10px;">
+                  <button class="btn btn-primary" onclick="goTab(4)">Запустить фокус</button>
+                  <button class="btn btn-ghost" onclick="goTab(3)">Календарь</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="section-head">
+                  <h2>Привычки сегодня</h2>
+                  <button class="btn btn-ghost" style="padding:6px 10px;font-size:12px;" onclick="goTab(1)">Все</button>
+                </div>
+                <div class="list" id="overviewHabits"></div>
+              </div>
+              <div class="card">
+                <div class="section-head">
+                  <h2>Задачи сегодня</h2>
+                  <button class="btn btn-ghost" style="padding:6px 10px;font-size:12px;" onclick="goTab(2)">Все</button>
+                </div>
+                <div class="list" id="overviewTasks"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1: Привычки -->
+        <section class="page">
+          <div class="page-inner">
+            <div class="card">
+              <div class="section-head">
+                <h2>Привычки и режим дня</h2>
+                <button class="btn btn-primary" style="padding:8px 14px;font-size:13px;" onclick="openModal('habitModal')">+ Привычка</button>
+              </div>
+              <div class="list" id="habitsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2: Задачи -->
+        <section class="page">
+          <div class="page-inner">
+            <div class="card">
+              <div class="section-head" style="flex-wrap:wrap;gap:10px;">
+                <h2>Задачи на день</h2>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <div class="seg" id="taskFilter">
+                    <button class="active" data-f="all">Все</button>
+                    <button data-f="active">Активные</button>
+                    <button data-f="done">Готово</button>
+                  </div>
+                  <button class="btn btn-primary" style="padding:8px 14px;font-size:13px;" onclick="openModal('taskModal')">+ Задача</button>
+                </div>
+              </div>
+              <div class="list" id="tasksList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3: Календарь -->
+        <section class="page">
+          <div class="page-inner">
+            <div class="grid-2">
+              <div class="card">
+                <div class="cal-head">
+                  <button class="icon-btn" onclick="changeMonth(-1)">‹</button>
+                  <h2 id="calMonthLabel">Месяц</h2>
+                  <div style="display:flex;gap:6px;">
+                    <button class="icon-btn" onclick="goToday()">Сегодня</button>
+                    <button class="icon-btn" onclick="changeMonth(1)">›</button>
+                  </div>
+                </div>
+                <div class="cal-weekdays">
+                  <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+                </div>
+                <div class="cal-grid" id="calGrid"></div>
+              </div>
+
+              <div class="card">
+                <div class="section-head">
+                  <h2 id="selectedDayLabel">События дня</h2>
+                  <button class="btn btn-primary" style="padding:8px 14px;font-size:13px;" onclick="openModal('eventModal')">+ Событие</button>
+                </div>
+                <div class="list" id="eventsList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4: Фокус -->
+        <section class="page focus-page">
+          <div class="card focus-card">
+            <div class="seg" id="focusModes">
+              <button class="active" data-min="25">25 мин</button>
+              <button data-min="45">45 мин</button>
+              <button data-min="5">Перерыв</button>
+            </div>
+            <div class="timer-ring">
+              <svg viewBox="0 0 240 240">
+                <circle class="timer-bg" cx="120" cy="120" r="106" />
+                <circle class="timer-fg" id="timerRing" cx="120" cy="120" r="106" stroke-dasharray="666.02" stroke-dashoffset="0" />
+              </svg>
+              <div class="timer-center">
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="muted" id="timerStatus">Готов к фокусу</div>
+              </div>
+            </div>
+            <select class="focus-select" id="focusTaskSelect"></select>
+            <div style="display:flex;gap:10px;width:100%;">
+              <button class="btn btn-primary" style="flex:1;" id="timerToggleBtn">Старт</button>
+              <button class="btn btn-ghost" id="timerResetBtn">Сброс</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Dock -->
+    <nav class="dock-wrap">
+      <div class="dock">
+        <div class="dock-pill" id="dockPill"></div>
+        <button class="dock-btn active" onclick="goTab(0)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span>Обзор</span>
+        </button>
+        <button class="dock-btn" onclick="goTab(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-6"/></svg>
+          <span>Привычки</span>
+        </button>
+        <button class="dock-btn" onclick="goTab(2)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Задачи</span>
+        </button>
+        <button class="dock-btn" onclick="goTab(3)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Календарь</span>
+        </button>
+        <button class="dock-btn" onclick="goTab(4)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Фокус</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Habit Modal -->
+  <div class="modal-backdrop" id="habitModal">
+    <form class="modal" onsubmit="addHabit(event)">
+      <h3>Новая привычка</h3>
+      <div class="field">
+        <label>Название</label>
+        <input class="input" id="hTitle" required placeholder="Например: Лечь спать" />
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field">
+          <label>Время</label>
+          <input class="input" id="hTime" type="time" value="23:30" required />
+        </div>
+        <div class="field">
+          <label>Напомнить за (мин)</label>
+          <input class="input" id="hRemind" type="number" min="0" max="180" value="30" required />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModals()">Отмена</button>
+        <button type="submit" class="btn btn-primary">Добавить</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <form class="modal" onsubmit="addTask(event)">
+      <h3>Новая задача</h3>
+      <div class="field">
+        <label>Название</label>
+        <input class="input" id="tTitle" required placeholder="Что нужно сделать?" />
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field">
+          <label>Время (необязательно)</label>
+          <input class="input" id="tTime" type="time" />
+        </div>
+        <div class="field">
+          <label>Приоритет</label>
+          <select class="input" id="tPriority">
+            <option value="normal">Обычный</option>
+            <option value="high">Высокий</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModals()">Отмена</button>
+        <button type="submit" class="btn btn-primary">Добавить</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Event Modal -->
+  <div class="modal-backdrop" id="eventModal">
+    <form class="modal" onsubmit="addEvent(event)">
+      <h3>Новое событие</h3>
+      <div class="field">
+        <label>Название события</label>
+        <input class="input" id="eTitle" required placeholder="Например: Встреча или экзамен" />
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field">
+          <label>Дата</label>
+          <input class="input" id="eDate" type="date" required />
+        </div>
+        <div class="field">
+          <label>Время</label>
+          <input class="input" id="eTime" type="time" value="12:00" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Напоминание</label>
+        <select class="input" id="eRemind">
+          <option value="1d">За 1 день</option>
+          <option value="2d">За 2 дня</option>
+          <option value="1h">За 1 час</option>
+          <option value="0">В день события</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModals()">Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Install PWA Modal -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal">
+      <h3>Добавить на экран «Домой»</h3>
+      <div class="install-preview">
+        <div class="splash-icon" style="width:54px;height:54px;border-radius:14px;animation:none;">
+          <svg width="32" height="32" viewBox="0 0 100 100">
+            <path d="M50 18 A32 32 0 1 1 22 66" fill="none" stroke="#0A84FF" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="10" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div>
+          <strong>Ритм</strong>
+          <div class="muted">Веб-приложение с иконкой</div>
+        </div>
+      </div>
+      <ol class="install-steps">
+        <li>Открой страницу в <strong>Safari</strong> на iPhone.</li>
+        <li>Нажми кнопку <strong>«Поделиться»</strong> внизу экрана.</li>
+        <li>Выбери <strong>«На экран „Домой“»</strong> → <strong>«Добавить»</strong>.</li>
+      </ol>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="closeModals()">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORE_KEY = "rhythm_app_v1";
+    const todayISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    const defaultState = {
+      theme: "dark",
+      habits: [
+        { id: 1, title: "Подготовка ко сну", time: "23:30", remind: 30, streak: 5, doneDate: "" },
+        { id: 2, title: "Стакан воды", time: "08:00", remind: 0, streak: 8, doneDate: "" },
+        { id: 3, title: "Тренировка", time: "18:00", remind: 30, streak: 3, doneDate: "" }
+      ],
+      tasks: [
+        { id: 101, title: "Разобрать задачи на день", time: "10:00", priority: "high", done: false },
+        { id: 102, title: "Прогулка 30 минут", time: "19:30", priority: "normal", done: false }
+      ],
+      events: [
+        { id: 201, title: "Пример события", date: todayISO(), time: "15:00", remind: "1d" }
+      ],
+      sentAlerts: {}
+    };
+
+    let state = loadState();
+    let currentTab = 0;
+    let taskFilter = "all";
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedDate = todayISO();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    // Generate apple-touch-icon PNG via Canvas
+    (function makeAppleIcon() {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 180; c.height = 180;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#050507";
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.strokeStyle = "#0A84FF";
+        ctx.lineWidth = 16;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(90, 90, 56, -Math.PI / 2, Math.PI * 0.85);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(90, 90, 16, 0, Math.PI * 2);
+        ctx.fill();
+        document.getElementById("appleTouchIcon").href = c.toDataURL("image/png");
+      } catch {}
+    })();
+
+    // Theme
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+      document.getElementById("themeColorMeta").content = state.theme === "dark" ? "#050507" : "#f5f5f7";
+    }
+    document.getElementById("themeBtn").onclick = () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme(); saveState();
+    };
+
+    // Navigation
+    function goTab(i) {
+      currentTab = i;
+      document.getElementById("track").style.transform = `translateX(-${i * 20}%)`;
+      document.getElementById("dockPill").style.transform = `translateX(${i * 100}%)`;
+      document.querySelectorAll(".dock-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+
+    // Toast & Notifications
+    let toastTimer;
+    function showToast(title, body) {
+      document.getElementById("toastTitle").textContent = title;
+      document.getElementById("toastBody").textContent = body;
+      const el = document.getElementById("toast");
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+    function sendPush(title, body) {
+      showToast(title, body);
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body });
+      }
+    }
+    function updateNotifyBtn() {
+      const btn = document.getElementById("notifyBtn");
+      const ok = "Notification" in window && Notification.permission === "granted";
+      btn.classList.toggle("active", ok);
+    }
+    document.getElementById("notifyBtn").onclick = async () => {
+      if (!("Notification" in window)) {
+        return showToast("Уведомления", "Браузер не поддерживает системные пуши — будут баннеры внутри.");
+      }
+      const perm = await Notification.requestPermission();
+      updateNotifyBtn();
+      showToast("Пуш-уведомления", perm === "granted" ? "Включены успешно!" : "Разрешение отклонено.");
+    };
+    document.getElementById("testPushBtn").onclick = () => {
+      sendPush("Ритм • Тест", "Через 30 минут время готовиться ко сну");
+    };
+    document.getElementById("installBtn").onclick = () => openModal("installModal");
+
+    // Modals
+    function openModal(id) {
+      if (id === "eventModal") document.getElementById("eDate").value = selectedDate;
+      document.getElementById(id).classList.add("open");
+    }
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+    }
+    document.querySelectorAll(".modal-backdrop").forEach(m => {
+      m.addEventListener("click", e => { if (e.target === m) closeModals(); });
+    });
+
+    // CRUD: Habits
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      const t = todayISO();
+      if (h.doneDate === t) { h.doneDate = ""; h.streak = Math.max(0, h.streak - 1); }
+      else { h.doneDate = t; h.streak += 1; if (navigator.vibrate) navigator.vibrate(12); }
+      saveState(); renderAll();
+    }
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(x => x.id !== id);
+      saveState(); renderAll();
+    }
+    function addHabit(e) {
+      e.preventDefault();
+      state.habits.push({
+        id: Date.now(),
+        title: document.getElementById("hTitle").value.trim(),
+        time: document.getElementById("hTime").value,
+        remind: Number(document.getElementById("hRemind").value) || 0,
+        streak: 0,
+        doneDate: ""
+      });
+      e.target.reset();
+      closeModals(); saveState(); renderAll();
+    }
+
+    // CRUD: Tasks
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      if (t.done && navigator.vibrate) navigator.vibrate(12);
+      saveState(); renderAll();
+    }
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState(); renderAll();
+    }
+    function addTask(e) {
+      e.preventDefault();
+      state.tasks.unshift({
+        id: Date.now(),
+        title: document.getElementById("tTitle").value.trim(),
+        time: document.getElementById("tTime").value || "",
+        priority: document.getElementById("tPriority").value,
+        done: false
+      });
+      e.target.reset();
+      closeModals(); saveState(); renderAll();
+    }
+    document.querySelectorAll("#taskFilter button").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll("#taskFilter button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        taskFilter = b.dataset.f;
+        renderTasks();
+      };
+    });
+
+    // CRUD: Events
+    function addEvent(e) {
+      e.preventDefault();
+      const date = document.getElementById("eDate").value;
+      state.events.push({
+        id: Date.now(),
+        title: document.getElementById("eTitle").value.trim(),
+        date,
+        time: document.getElementById("eTime").value || "09:00",
+        remind: document.getElementById("eRemind").value
+      });
+      selectedDate = date;
+      e.target.reset();
+      closeModals(); saveState(); renderCalendar(); renderEvents();
+    }
+    function deleteEvent(id) {
+      state.events = state.events.filter(x => x.id !== id);
+      saveState(); renderCalendar(); renderEvents();
+    }
+
+    // Calendar
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+    function goToday() {
+      const n = new Date();
+      calYear = n.getFullYear(); calMonth = n.getMonth();
+      selectedDate = todayISO();
+      renderCalendar(); renderEvents();
+    }
+    function renderCalendar() {
+      const monthName = new Date(calYear, calMonth, 1).toLocaleString("ru-RU", { month: "long", year: "numeric" });
+      document.getElementById("calMonthLabel").textContent = monthName;
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+      const first = new Date(calYear, calMonth, 1);
+      const startDay = (first.getDay() + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const prevDays = new Date(calYear, calMonth, 0).getDate();
+      const today = todayISO();
+
+      for (let i = startDay - 1; i >= 0; i--) {
+        const btn = document.createElement("button");
+        btn.className = "cal-day other";
+        btn.textContent = prevDays - i;
+        grid.appendChild(btn);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const evCount = state.events.filter(e => e.date === iso).length;
+        const btn = document.createElement("button");
+        btn.className = `cal-day${iso === today ? " today" : ""}${iso === selectedDate ? " selected" : ""}`;
+        btn.innerHTML = `<span>${d}</span><div class="cal-dots">${"<i class='cal-dot'></i>".repeat(Math.min(3, evCount))}</div>`;
+        btn.onclick = () => { selectedDate = iso; renderCalendar(); renderEvents(); };
+        grid.appendChild(btn);
+      }
+    }
+    function renderEvents() {
+      const mapRemind = { "1d": "за 1 день", "2d": "за 2 дня", "1h": "за 1 час", "0": "в день события" };
+      document.getElementById("selectedDayLabel").textContent = `События: ${selectedDate}`;
+      const list = document.getElementById("eventsList");
+      const items = state.events.filter(e => e.date === selectedDate).sort((a, b) => a.time.localeCompare(b.time));
+      if (!items.length) {
+        list.innerHTML = `<div class="muted" style="padding:12px 0;">На этот день событий пока нет.</div>`;
+        return;
+      }
+      list.innerHTML = items.map(e => `
+        <div class="item">
+          <div class="item-body">
+            <div class="item-title">${e.title}</div>
+            <div class="item-meta"><span>🕒 ${e.time}</span><span>🔔 ${mapRemind[e.remind] || "в день события"}</span></div>
+          </div>
+          <button class="del-btn" onclick="deleteEvent(${e.id})">×</button>
+        </div>
+      `).join("");
+    }
+
+    // Renderers
+    const checkSvg = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    function renderHabits() {
+      const t = todayISO();
+      const html = state.habits.length ? state.habits.map(h => {
+        const done = h.doneDate === t;
+        return `
+          <div class="item ${done ? "done" : ""}">
+            <button class="check-btn ${done ? "checked" : ""}" onclick="toggleHabit(${h.id})">${checkSvg}</button>
+            <div class="item-body">
+              <div class="item-title">${h.title}</div>
+              <div class="item-meta">
+                <span>🕒 ${h.time}</span>
+                <span>${h.remind ? `🔔 за ${h.remind} мин` : "без напоминания"}</span>
+                <span>🔥 ${h.streak} дн.</span>
+              </div>
+            </div>
+            <button class="del-btn" onclick="deleteHabit(${h.id})">×</button>
+          </div>`;
+      }).join("") : `<div class="muted">Пока нет привычек.</div>`;
+      document.getElementById("habitsList").innerHTML = html;
+      document.getElementById("overviewHabits").innerHTML = html;
+    }
+
+    function renderTasks() {
+      const filtered = state.tasks.filter(t => taskFilter === "all" ? true : taskFilter === "done" ? t.done : !t.done);
+      const makeHtml = arr => arr.length ? arr.map(t => `
+        <div class="item ${t.done ? "done" : ""}">
+          <button class="check-btn ${t.done ? "checked" : ""}" onclick="toggleTask(${t.id})">${checkSvg}</button>
+          <div class="item-body">
+            <div class="item-title">${t.title}</div>
+            <div class="item-meta">
+              ${t.time ? `<span>🕒 ${t.time}</span>` : ""}
+              ${t.priority === "high" ? `<span style="color:var(--orange)">● Высокий</span>` : ""}
+            </div>
+          </div>
+          <button class="del-btn" onclick="deleteTask(${t.id})">×</button>
+        </div>`).join("") : `<div class="muted">Задач пока нет.</div>`;
+      document.getElementById("tasksList").innerHTML = makeHtml(filtered);
+      document.getElementById("overviewTasks").innerHTML = makeHtml(state.tasks.slice(0, 4));
+
+      const sel = document.getElementById("focusTaskSelect");
+      const activeTasks = state.tasks.filter(t => !t.done);
+      sel.innerHTML = `<option value="">Без привязки к задаче</option>` + activeTasks.map(t => `<option>${t.title}</option>`).join("");
+    }
+
+    function renderOverview() {
+      const now = new Date();
+      const hr = now.getHours();
+      document.getElementById("greetingText").textContent = hr < 12 ? "Доброе утро!" : hr < 18 ? "Добрый день!" : "Добрый вечер!";
+      document.getElementById("todayDateLabel").textContent = now.toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long" });
+
+      const t = todayISO();
+      const hDone = state.habits.filter(h => h.doneDate === t).length;
+      const tDone = state.tasks.filter(x => x.done).length;
+      const total = state.habits.length + state.tasks.length;
+      const done = hDone + tDone;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("statHabits").textContent = `Привычки: ${hDone}/${state.habits.length}`;
+      document.getElementById("statTasks").textContent = `Задачи: ${tDone}/${state.tasks.length}`;
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("progressRing").style.strokeDashoffset = 314.16 * (1 - pct / 100);
+      document.getElementById("summaryText").textContent = pct === 100 && total > 0 ? "Идеальный день! Всё выполнено." : `Выполнено ${done} из ${total} пунктов на сегодня.`;
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderHabits();
+      renderTasks();
+      renderCalendar();
+      renderEvents();
+    }
+
+    // Countdown & Alert checker
+    function tickClock() {
+      const now = new Date();
+      const t = todayISO();
+      let next = null;
+      state.habits.forEach(h => {
+        const [hh, mm] = h.time.split(":").map(Number);
+        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm - (h.remind || 0), 0);
+        if (dt > now && (!next || dt < next.dt)) next = { dt, label: `${h.title} (${h.time})` };
+        const key = `${t}_h_${h.id}`;
+        if (now.getHours() === dt.getHours() && now.getMinutes() === dt.getMinutes() && !state.sentAlerts[key]) {
+          state.sentAlerts[key] = true; saveState();
+          sendPush("Ритм • Привычка", `${h.title} в ${h.time}`);
+        }
+      });
+
+      if (next) {
+        const diff = Math.max(0, Math.floor((next.dt - now) / 1000));
+        const hh = String(Math.floor(diff / 3600)).padStart(2, "0");
+        const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+        const ss = String(diff % 60).padStart(2, "0");
+        document.getElementById("cdTime").textContent = `${hh}:${mm}:${ss}`;
+        document.getElementById("cdLabel").textContent = next.label;
+      } else {
+        document.getElementById("cdTime").textContent = "Готово";
+        document.getElementById("cdLabel").textContent = "На сегодня напоминаний больше нет";
+      }
+    }
+
+    // Focus Timer
+    let focusTotal = 25 * 60;
+    let focusLeft = focusTotal;
+    let focusInterval = null;
+    function updateTimerUI() {
+      const m = String(Math.floor(focusLeft / 60)).padStart(2, "0");
+      const s = String(focusLeft % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      const offset = 666.02 * (1 - focusLeft / focusTotal);
+      document.getElementById("timerRing").style.strokeDashoffset = offset;
+    }
+    document.querySelectorAll("#focusModes button").forEach(b => {
+      b.onclick = () => {
+        clearInterval(focusInterval); focusInterval = null;
+        document.body.classList.remove("focus-running");
+        document.getElementById("timerToggleBtn").textContent = "Старт";
+        document.getElementById("timerStatus").textContent = "Готов к фокусу";
+        document.querySelectorAll("#focusModes button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        focusTotal = Number(b.dataset.min) * 60;
+        focusLeft = focusTotal;
+        updateTimerUI();
+      };
+    });
+    document.getElementById("timerToggleBtn").onclick = () => {
+      if (focusInterval) {
+        clearInterval(focusInterval); focusInterval = null;
+        document.body.classList.remove("focus-running");
+        document.getElementById("timerToggleBtn").textContent = "Продолжить";
+        document.getElementById("timerStatus").textContent = "Пауза";
+      } else {
+        document.body.classList.add("focus-running");
+        document.getElementById("timerToggleBtn").textContent = "Пауза";
+        document.getElementById("timerStatus").textContent = "В фокусе...";
+        focusInterval = setInterval(() => {
+          focusLeft--;
+          if (focusLeft <= 0) {
+            clearInterval(focusInterval); focusInterval = null;
+            focusLeft = 0;
+            document.body.classList.remove("focus-running");
+            document.getElementById("timerToggleBtn").textContent = "Старт";
+            document.getElementById("timerStatus").textContent = "Сессия завершена!";
+            sendPush("Ритм • Фокус", "Таймер завершён — можно сделать перерыв.");
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+    };
+    document.getElementById("timerResetBtn").onclick = () => {
+      clearInterval(focusInterval); focusInterval = null;
+      document.body.classList.remove("focus-running");
+      focusLeft = focusTotal;
+      document.getElementById("timerToggleBtn").textContent = "Старт";
+      document.getElementById("timerStatus").textContent = "Готов к фокусу";
+      updateTimerUI();
+    };
+
+    // Spotlight hover
+    document.addEventListener("pointermove", e => {
+      const card = e.target.closest(".card");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+
+    // Init
+    applyTheme();
+    updateNotifyBtn();
+    renderAll();
+    updateTimerUI();
+    tickClock();
+    setInterval(tickClock, 1000);
+    setTimeout(() => document.getElementById("splash").classList.add("hide"), 650);
+  </script>
+</body>
+</html>
