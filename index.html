@@ -1,3 +1,4 @@
+HTML
 <!DOCTYPE html>
 <html lang="ru" data-theme="dark">
 <head>
@@ -13,9 +14,8 @@
   <style>
     :root {
       --bg: #050507;
-      --surface: rgba(24, 24, 29, 0.72);
+      --surface: rgba(24, 24, 29, 0.74);
       --surface-solid: #15151a;
-      --surface-hover: rgba(38, 38, 46, 0.88);
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.18);
       --text: #f5f5f7;
@@ -26,7 +26,7 @@
       --orange: #ff9f0a;
       --red: #ff453a;
       --purple: #bf5af2;
-      --dock-bg: rgba(19, 19, 24, 0.82);
+      --dock-bg: rgba(19, 19, 24, 0.84);
       --pill-bg: rgba(255, 255, 255, 0.11);
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
       --radius-lg: 26px;
@@ -37,18 +37,22 @@
 
     [data-theme="light"] {
       --bg: #f3f4f8;
-      --surface: rgba(255, 255, 255, 0.82);
+      --surface: rgba(255, 255, 255, 0.84);
       --surface-solid: #ffffff;
-      --surface-hover: rgba(245, 246, 250, 0.96);
       --border: rgba(0, 0, 0, 0.07);
       --border-strong: rgba(0, 0, 0, 0.14);
       --text: #18181b;
       --text-muted: #686870;
       --accent: #007aff;
       --accent-soft: rgba(0, 122, 255, 0.12);
-      --dock-bg: rgba(255, 255, 255, 0.86);
+      --dock-bg: rgba(255, 255, 255, 0.88);
       --pill-bg: rgba(0, 0, 0, 0.065);
       --shadow: 0 18px 44px rgba(0, 0, 0, 0.08);
+    }
+
+    body.turbo {
+      --accent: #38bdf8;
+      --purple: #f472b6;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -61,7 +65,6 @@
       transition: background 0.35s ease, color 0.35s ease;
     }
 
-    /* Ambient Mesh + Subtle Grain */
     .ambient { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
     .ambient::after {
       content: ""; position: absolute; inset: 0; opacity: 0.035;
@@ -70,12 +73,13 @@
     }
     .orb {
       position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.32;
-      transition: opacity 0.6s ease; animation: drift 18s ease-in-out infinite alternate;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      animation: drift 18s ease-in-out infinite alternate;
     }
-    .orb-1 { width: 380px; height: 380px; background: radial-gradient(circle, #0a84ff, transparent 70%); top: -110px; left: -90px; }
-    .orb-2 { width: 340px; height: 340px; background: radial-gradient(circle, #bf5af2, transparent 70%); bottom: -90px; right: -90px; animation-delay: -6s; }
-    .orb-3 { width: 280px; height: 280px; background: radial-gradient(circle, #30d158, transparent 70%); top: 44%; left: 55%; opacity: 0.16; animation-delay: -11s; }
-    body.focus-running .orb { opacity: 0.56; }
+    .orb-1 { width: 380px; height: 380px; background: radial-gradient(circle, var(--accent), transparent 70%); top: -110px; left: -90px; }
+    .orb-2 { width: 340px; height: 340px; background: radial-gradient(circle, var(--purple), transparent 70%); bottom: -90px; right: -90px; animation-delay: -6s; }
+    .orb-3 { width: 280px; height: 280px; background: radial-gradient(circle, var(--green), transparent 70%); top: 44%; left: 55%; opacity: 0.16; animation-delay: -11s; }
+    body.focus-running .orb { opacity: 0.62; }
     [data-theme="light"] .orb { opacity: 0.18; }
     @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(36px, 26px) scale(1.12); } }
 
@@ -91,7 +95,6 @@
       box-shadow: 0 18px 45px rgba(10,132,255,0.32); animation: splashPop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes splashPop { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-    .splash-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
 
     .app-shell { position: relative; z-index: 1; width: 100%; height: 100dvh; display: flex; flex-direction: column; }
 
@@ -99,14 +102,16 @@
       flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
       padding: calc(14px + var(--safe-top)) 18px 12px; max-width: 980px; width: 100%; margin: 0 auto;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
     .brand-dot {
-      width: 34px; height: 34px; border-radius: 11px; background: var(--surface-solid);
+      width: 36px; height: 36px; border-radius: 12px; background: var(--surface-solid);
       border: 1px solid var(--border-strong); display: grid; place-items: center;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
       animation: iconGlow 3.6s ease-in-out infinite;
     }
-    @keyframes iconGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(10,132,255,0); } 50% { box-shadow: 0 0 16px rgba(10,132,255,0.3); } }
-    .brand-text h1 { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand:active .brand-dot { transform: scale(0.88) rotate(-12deg); }
+    @keyframes iconGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(10,132,255,0); } 50% { box-shadow: 0 0 18px rgba(10,132,255,0.34); } }
+    .brand-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
     .brand-text span { font-size: 12px; color: var(--text-muted); display: block; }
     .top-actions { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
@@ -124,7 +129,7 @@
     .page {
       width: 20%; height: 100%; overflow-y: auto; overflow-x: hidden;
       overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
-      padding: 6px 18px calc(98px + var(--safe-bottom));
+      padding: 6px 18px calc(104px + var(--safe-bottom));
     }
     .page-inner { max-width: 940px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .page.focus-page { display: flex; align-items: center; justify-content: center; }
@@ -148,31 +153,43 @@
     .card:hover::before { opacity: 1; }
 
     .ripple-dot {
-      position: absolute; border-radius: 50%; background: rgba(255,255,255,0.24);
+      position: absolute; border-radius: 50%; background: rgba(255,255,255,0.26);
       transform: scale(0); animation: rippleAnim 0.55s ease-out forwards; pointer-events: none;
     }
     @keyframes rippleAnim { to { transform: scale(3.6); opacity: 0; } }
 
+    .spark {
+      position: fixed; width: 8px; height: 8px; border-radius: 999px; pointer-events: none; z-index: 300;
+      animation: sparkFly 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+    }
+
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } .hide-sm { display: none; } }
 
-    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .section-head h2 { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; }
     .muted { color: var(--text-muted); font-size: 13px; }
 
-    /* Overview Vibe Barometer */
+    /* Overview Vibe + XP */
     .vibe-card {
-      background: linear-gradient(145deg, rgba(10,132,255,0.16), rgba(191,90,242,0.08) 55%, var(--surface));
-      border-color: rgba(10,132,255,0.26);
+      background: linear-gradient(145deg, rgba(10,132,255,0.18), rgba(191,90,242,0.1) 55%, var(--surface));
+      border-color: rgba(10,132,255,0.28);
     }
-    .vibe-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .vibe-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     .vibe-badge {
       display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
       background: var(--pill-bg); font-size: 12px; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--border); transition: transform 0.18s ease;
+      border: 1px solid var(--border); color: var(--text); transition: transform 0.18s ease;
     }
     .vibe-badge:active { transform: scale(0.95); }
-    .bars-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 64px; margin-top: 16px; }
+    .xp-track { width: 100%; height: 7px; border-radius: 999px; background: var(--pill-bg); overflow: hidden; margin-top: 10px; }
+    .xp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--purple)); transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .bars-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 64px; margin-top: 14px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
     .bar-fill {
       width: 100%; border-radius: 8px; min-height: 8px;
@@ -181,42 +198,43 @@
     }
     .bar-lbl { font-size: 10px; color: var(--text-muted); }
 
-    .ring-wrap { position: relative; width: 96px; height: 96px; flex-shrink: 0; cursor: pointer; transition: transform 0.2s ease; }
-    .ring-wrap:active { transform: scale(0.94); }
+    .ring-wrap { position: relative; width: 94px; height: 94px; flex-shrink: 0; cursor: pointer; transition: transform 0.2s ease; }
+    .ring-wrap:active { transform: scale(0.93); }
     .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring-bg { fill: none; stroke: var(--border-strong); stroke-width: 9; }
     .ring-fg { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
     .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .ring-label strong { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; }
+    .ring-label strong { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
     .ring-label span { font-size: 10px; color: var(--text-muted); }
 
     .stats-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .stat-pill { padding: 6px 11px; border-radius: 999px; background: var(--pill-bg); font-size: 12px; font-weight: 500; }
 
-    /* Redesigned Habit Tracker (Weekly strip + 4x7 matrix) */
+    /* Habit Tracker (Clean aligned layout) */
     .habit-tracker-card {
-      position: relative; padding: 18px; border-radius: 22px;
+      position: relative; padding: 16px; border-radius: 22px;
       background: rgba(255,255,255,0.035); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 14px; overflow: hidden;
+      display: flex; flex-direction: column; gap: 12px; overflow: hidden;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
     }
     [data-theme="light"] .habit-tracker-card { background: rgba(0,0,0,0.02); }
     .habit-tracker-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
 
-    .habit-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .habit-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .habit-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .habit-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 200px; }
     .habit-badge {
-      width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-size: 22px;
+      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 21px;
       background: color-mix(in srgb, var(--h-color) 18%, transparent);
       border: 1px solid color-mix(in srgb, var(--h-color) 38%, transparent); flex-shrink: 0;
     }
-    .habit-title { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; }
+    .habit-title { font-size: 15px; font-weight: 650; letter-spacing: -0.015em; }
     .habit-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .habit-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .today-pill-btn {
-      padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border-strong);
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-strong);
       background: var(--pill-bg); color: var(--text); font-size: 12px; font-weight: 650;
-      cursor: pointer; transition: all 0.2s ease;
+      cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
     }
     .today-pill-btn.done {
       background: var(--h-color); border-color: var(--h-color); color: #fff;
@@ -224,19 +242,19 @@
     }
 
     .week-strip {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px;
-      padding: 10px; border-radius: 16px; background: rgba(0,0,0,0.16); border: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+      padding: 8px; border-radius: 16px; background: rgba(0,0,0,0.16); border: 1px solid var(--border);
     }
     [data-theme="light"] .week-strip { background: rgba(0,0,0,0.035); }
     .week-day {
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
-      padding: 7px 4px; border-radius: 12px; border: none; background: transparent;
-      color: var(--text-muted); cursor: pointer; transition: transform 0.16s ease, background 0.2s ease;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 6px 2px; border-radius: 12px; border: none; background: transparent;
+      color: var(--text-muted); cursor: pointer; min-width: 0;
     }
     .week-day span { font-size: 10px; text-transform: uppercase; }
     .week-day strong {
-      width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
-      font-size: 13px; border: 1px solid var(--border-strong); color: var(--text);
+      width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+      font-size: 12px; border: 1px solid var(--border-strong); color: var(--text);
       transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .week-day.done strong {
@@ -246,19 +264,20 @@
     .week-day.today strong { outline: 2px solid var(--text); outline-offset: 1px; }
 
     .matrix-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); }
-    .matrix-28 { display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px; }
+    .matrix-28 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    @media (min-width: 520px) { .matrix-28 { grid-template-columns: repeat(14, minmax(0, 1fr)); } }
     .m-cell {
-      aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--border);
+      height: 18px; border-radius: 6px; border: 1px solid var(--border);
       background: rgba(255,255,255,0.03); cursor: pointer;
       transition: transform 0.15s ease, background 0.2s ease;
     }
-    .m-cell:hover { transform: scale(1.15); }
+    .m-cell:hover { transform: scaleY(1.15); }
     .m-cell.done { background: var(--h-color); border-color: var(--h-color); opacity: 0.92; }
     .m-cell.today { outline: 1.5px solid var(--text); }
 
     .streak-chip {
-      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 650;
-      background: var(--pill-bg); display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 9px; border-radius: 999px; font-size: 12px; font-weight: 650;
+      background: var(--pill-bg); display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
     }
     .streak-chip.hot { animation: streakPulse 2.4s ease-in-out infinite; color: var(--orange); }
     @keyframes streakPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
@@ -299,10 +318,10 @@
     .del-btn { width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; }
     .del-btn:hover { color: var(--red); background: rgba(255,69,58,0.12); }
 
-    .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--pill-bg); gap: 2px; }
+    .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--pill-bg); gap: 2px; flex-wrap: wrap; }
     .seg button {
       border: none; background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 500;
-      padding: 6px 12px; border-radius: 9px; cursor: pointer;
+      padding: 6px 11px; border-radius: 9px; cursor: pointer;
     }
     .seg button.active { background: var(--surface-solid); color: var(--text); }
 
@@ -323,20 +342,39 @@
     .cal-dots { display: flex; gap: 3px; height: 5px; }
     .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 
+    /* Focus mode + animated pulse + custom time */
     .focus-card {
-      width: 100%; max-width: 440px; text-align: center; display: flex; flex-direction: column;
-      align-items: center; gap: 22px; padding: 34px 26px; transition: box-shadow 0.45s ease, border-color 0.45s ease;
+      width: 100%; max-width: 450px; text-align: center; display: flex; flex-direction: column;
+      align-items: center; gap: 18px; padding: 28px 22px; transition: box-shadow 0.45s ease, border-color 0.45s ease;
     }
     body.focus-running .focus-card {
-      border-color: rgba(10, 132, 255, 0.45);
-      box-shadow: 0 0 0 1px rgba(10,132,255,0.22), 0 24px 65px rgba(10,132,255,0.24);
+      border-color: rgba(10, 132, 255, 0.48);
+      box-shadow: 0 0 0 1px rgba(10,132,255,0.25), 0 24px 65px rgba(10,132,255,0.26);
     }
-    .timer-ring { position: relative; width: 240px; height: 240px; }
-    .timer-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .timer-ring { position: relative; width: 236px; height: 236px; display: grid; place-items: center; }
+    .pulse-halo {
+      position: absolute; inset: 8px; border-radius: 50%; pointer-events: none;
+      border: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); opacity: 0;
+    }
+    body.focus-running .pulse-halo { animation: haloPulse 2.8s ease-out infinite; }
+    body.focus-running .pulse-halo.delay { animation-delay: 1.4s; }
+    @keyframes haloPulse {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .timer-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); position: relative; z-index: 1; }
     .timer-bg { fill: none; stroke: var(--border-strong); stroke-width: 8; }
     .timer-fg { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.5s linear; }
-    .timer-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .timer-display { font-size: 52px; font-weight: 700; letter-spacing: -0.04em; }
+    .timer-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; }
+    .timer-display { font-size: 50px; font-weight: 700; letter-spacing: -0.04em; }
+    body.focus-running .timer-display { animation: breatheText 3.2s ease-in-out infinite; }
+    @keyframes breatheText { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+    .custom-time-row { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: center; flex-wrap: wrap; }
+    .time-mini {
+      width: 72px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border-strong);
+      background: var(--pill-bg); color: var(--text); font-size: 15px; font-weight: 600; text-align: center;
+    }
     .focus-select { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 14px; }
 
     .dock-wrap { position: fixed; left: 0; right: 0; bottom: calc(14px + var(--safe-bottom)); display: flex; justify-content: center; z-index: 50; pointer-events: none; padding: 0 12px; }
@@ -396,9 +434,9 @@
 </head>
 <body>
   <div class="ambient">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+    <div class="orb orb-3" id="orb3"></div>
   </div>
 
   <div id="splash">
@@ -408,7 +446,7 @@
         <circle cx="50" cy="50" r="9" fill="#ffffff"/>
       </svg>
     </div>
-    <div class="splash-title">Ритм</div>
+    <div style="font-size:20px;font-weight:600;letter-spacing:-0.02em;">Ритм</div>
   </div>
 
   <div id="toast">
@@ -421,7 +459,7 @@
 
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand">
+      <div class="brand" onclick="handleBrandTap()" title="Нажми 5 раз для турбо-режима">
         <div class="brand-dot">
           <svg width="20" height="20" viewBox="0 0 100 100">
             <path d="M50 18 A32 32 0 1 1 22 66" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round"/>
@@ -449,10 +487,12 @@
             <div class="grid-2">
               <div class="card vibe-card">
                 <div class="vibe-top">
-                  <div>
+                  <div style="min-width:0;flex:1;">
                     <button class="vibe-badge" id="vibeBtn" onclick="cycleVibe()">⚡ Режим: Поток</button>
                     <h2 id="greetingText" style="font-size:22px;font-weight:700;letter-spacing:-0.025em;margin-top:10px;">Привет!</h2>
                     <p class="muted" id="summaryText" style="margin-top:4px;">Твой ритм на сегодня готов.</p>
+                    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:12%;"></div></div>
+                    <div class="muted" id="xpLabel" style="margin-top:5px;font-size:11px;">Уровень 1 · 0 XP</div>
                     <div class="stats-row">
                       <span class="stat-pill" id="statHabits">Привычки: 0/0</span>
                       <span class="stat-pill" id="statTasks">Задачи: 0/0</span>
@@ -505,7 +545,7 @@
         <section class="page">
           <div class="page-inner">
             <div class="card">
-              <div class="section-head">
+              <div class="section-head" style="flex-wrap:wrap;">
                 <div>
                   <h2>Habit Tracker</h2>
                   <div class="muted">Недельная лента + 28-дневная матрица</div>
@@ -521,9 +561,9 @@
         <section class="page">
           <div class="page-inner">
             <div class="card">
-              <div class="section-head" style="flex-wrap:wrap;gap:10px;">
+              <div class="section-head" style="flex-wrap:wrap;">
                 <h2>Задачи на день</h2>
-                <div style="display:flex;gap:8px;align-items:center;">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                   <div class="seg" id="taskFilter">
                     <button class="active" data-f="all">Все</button>
                     <button data-f="active">Активные</button>
@@ -573,6 +613,8 @@
               <button data-min="5">Перерыв</button>
             </div>
             <div class="timer-ring">
+              <div class="pulse-halo"></div>
+              <div class="pulse-halo delay"></div>
               <svg viewBox="0 0 240 240">
                 <circle class="timer-bg" cx="120" cy="120" r="106" />
                 <circle class="timer-fg" id="timerRing" cx="120" cy="120" r="106" stroke-dasharray="666.02" stroke-dashoffset="0" />
@@ -581,6 +623,13 @@
                 <div class="timer-display" id="timerDisplay">25:00</div>
                 <div class="muted" id="timerStatus">Готов к фокусу</div>
               </div>
+            </div>
+            <div class="custom-time-row">
+              <button class="icon-btn" onclick="adjustTimer(-5)">-5м</button>
+              <input class="time-mini" id="customMin" type="number" min="1" max="180" value="25" aria-label="Минуты" />
+              <span class="muted">мин</span>
+              <button class="btn btn-ghost" style="padding:8px 12px;font-size:12px;" onclick="applyCustomTime()">Задать</button>
+              <button class="icon-btn" onclick="adjustTimer(5)">+5м</button>
             </div>
             <select class="focus-select" id="focusTaskSelect"></select>
             <div style="display:flex;gap:10px;width:100%;">
@@ -719,7 +768,7 @@
   </div>
 
   <script>
-    const STORE_KEY = "rhythm_app_v6";
+    const STORE_KEY = "rhythm_app_v7";
     const isoOffset = (offsetDays = 0) => {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
@@ -750,7 +799,9 @@
 
     const defaultState = {
       theme: "dark",
+      turbo: false,
       vibeIdx: 0,
+      xp: 0,
       habits: [
         { id: 1, icon: "🌙", title: "Подготовка ко сну", time: "23:30", remind: 30, color: "#bf5af2", history: [isoOffset(-2), isoOffset(-1)] },
         { id: 2, icon: "💧", title: "Вода 2 л", time: "09:00", remind: 0, color: "#0a84ff", history: [isoOffset(-3), isoOffset(-2), isoOffset(-1)] },
@@ -767,7 +818,7 @@
     };
 
     let state = loadState();
-    let currentTab = 0, taskFilter = "all";
+    let currentTab = 0, taskFilter = "all", brandTaps = 0;
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth(), selectedDate = todayISO();
     let selectedHabitColor = "#0a84ff";
 
@@ -779,15 +830,44 @@
     }
     function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 
+    function spawnSparks(x, y, count = 12) {
+      const colors = ["#0a84ff", "#bf5af2", "#30d158", "#ff9f0a", "#f472b6"];
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("span");
+        s.className = "spark";
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const dist = 36 + Math.random() * 48;
+        s.style.left = `${x}px`; s.style.top = `${y}px`;
+        s.style.background = colors[i % colors.length];
+        s.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        s.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 740);
+      }
+    }
+
+    function handleBrandTap() {
+      brandTaps++;
+      const r = document.querySelector(".brand-dot").getBoundingClientRect();
+      spawnSparks(r.left + r.width / 2, r.top + r.height / 2, 6);
+      if (brandTaps >= 5) {
+        brandTaps = 0;
+        state.turbo = !state.turbo;
+        document.body.classList.toggle("turbo", state.turbo);
+        saveState();
+        showToast("Пасхалка", state.turbo ? "Turbo Neon активирован!" : "Обычная палитра включена.");
+      }
+    }
+
     function cycleVibe() {
       state.vibeIdx = (state.vibeIdx + 1) % VIBES.length;
-      saveState();
-      renderOverview();
+      saveState(); renderOverview();
       if (navigator.vibrate) navigator.vibrate(10);
     }
 
     function applyTheme() {
       document.documentElement.setAttribute("data-theme", state.theme);
+      document.body.classList.toggle("turbo", Boolean(state.turbo));
       document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
       document.getElementById("themeColorMeta").content = state.theme === "dark" ? "#050507" : "#f3f4f8";
     }
@@ -798,6 +878,9 @@
       document.getElementById("track").style.transform = `translateX(-${i * 20}%)`;
       document.getElementById("dockPill").style.transform = `translateX(${i * 100}%)`;
       document.querySelectorAll(".dock-btn").forEach((b, idx) => b.classList.toggle("active", idx === i));
+      const shift = (i - 2) * 18;
+      document.getElementById("orb1").style.transform = `translate(${shift}px, ${shift * 0.4}px)`;
+      document.getElementById("orb2").style.transform = `translate(${-shift}px, ${-shift * 0.3}px)`;
       if (navigator.vibrate) navigator.vibrate(8);
     }
 
@@ -847,12 +930,19 @@
       return s;
     }
 
-    function toggleHabitDay(id, iso) {
+    function toggleHabitDay(id, iso, e) {
       const h = state.habits.find(x => x.id === id);
       if (!h) return;
       h.history = h.history || [];
-      if (h.history.includes(iso)) h.history = h.history.filter(d => d !== iso);
-      else { h.history.push(iso); if (navigator.vibrate) navigator.vibrate(12); }
+      if (h.history.includes(iso)) {
+        h.history = h.history.filter(d => d !== iso);
+        state.xp = Math.max(0, (state.xp || 0) - 15);
+      } else {
+        h.history.push(iso);
+        state.xp = (state.xp || 0) + 25;
+        if (e) spawnSparks(e.clientX, e.clientY, 10);
+        if (navigator.vibrate) navigator.vibrate(12);
+      }
       saveState(); renderAll();
     }
 
@@ -867,7 +957,14 @@
     }
     function deleteHabit(id) { state.habits = state.habits.filter(x => x.id !== id); saveState(); renderAll(); }
 
-    function toggleTask(id) { const t = state.tasks.find(x => x.id === id); if (!t) return; t.done = !t.done; if (t.done && navigator.vibrate) navigator.vibrate(12); saveState(); renderAll(); }
+    function toggleTask(id, e) {
+      const t = state.tasks.find(x => x.id === id); if (!t) return;
+      t.done = !t.done;
+      state.xp = Math.max(0, (state.xp || 0) + (t.done ? 20 : -10));
+      if (t.done && e) spawnSparks(e.clientX, e.clientY, 8);
+      if (t.done && navigator.vibrate) navigator.vibrate(12);
+      saveState(); renderAll();
+    }
     function deleteTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); saveState(); renderAll(); }
     function addTask(e) {
       e.preventDefault();
@@ -931,27 +1028,27 @@
         const strip = week7.map(d => {
           const dt = new Date(d + "T12:00:00");
           const done = hist.has(d);
-          return `<button class="week-day ${done ? "done" : ""} ${d === t ? "today" : ""}" title="${d}" onclick="toggleHabitDay(${h.id},'${d}')">
+          return `<button class="week-day ${done ? "done" : ""} ${d === t ? "today" : ""}" title="${d}" onclick="toggleHabitDay(${h.id},'${d}',event)">
             <span>${dayNames[dt.getDay()]}</span>
             <strong>${done ? "✓" : dt.getDate()}</strong>
           </button>`;
         }).join("");
 
-        const cells = matrix28.map(d => `<button class="m-cell ${hist.has(d) ? "done" : ""} ${d === t ? "today" : ""}" title="${d}" onclick="toggleHabitDay(${h.id},'${d}')"></button>`).join("");
+        const cells = matrix28.map(d => `<button class="m-cell ${hist.has(d) ? "done" : ""} ${d === t ? "today" : ""}" title="${d}" onclick="toggleHabitDay(${h.id},'${d}',event)"></button>`).join("");
 
         return `
           <div class="habit-tracker-card" style="--h-color:${h.color};">
-            <div class="habit-top">
+            <div class="habit-header">
               <div class="habit-identity">
                 <div class="habit-badge">${h.icon}</div>
-                <div>
+                <div style="min-width:0;">
                   <div class="habit-title">${h.title}</div>
                   <div class="habit-sub">🕒 ${h.time} · ${h.remind ? `за ${h.remind} мин` : "без пуша"} · ${pct28}% за 28 дн.</div>
                 </div>
               </div>
-              <div style="display:flex;align-items:center;gap:6px;">
+              <div class="habit-controls">
                 <span class="streak-chip ${streak >= 3 ? "hot" : ""}">🔥 ${streak}</span>
-                <button class="today-pill-btn ${doneToday ? "done" : ""}" onclick="toggleHabitDay(${h.id},'${t}')">${doneToday ? "Готово" : "Отметить"}</button>
+                <button class="today-pill-btn ${doneToday ? "done" : ""}" onclick="toggleHabitDay(${h.id},'${t}',event)">${doneToday ? "Готово" : "Отметить"}</button>
                 <button class="del-btn" onclick="deleteHabit(${h.id})">×</button>
               </div>
             </div>
@@ -963,13 +1060,13 @@
 
       document.getElementById("overviewHabits").innerHTML = state.habits.map(h => {
         const done = (h.history || []).includes(t);
-        return `<div class="item ${done ? "done" : ""}"><button class="check-btn ${done ? "checked" : ""}" onclick="toggleHabitDay(${h.id},'${t}')">${checkSvg}</button><div class="item-body"><div class="item-title">${h.icon} ${h.title}</div><div class="item-meta"><span>🕒 ${h.time}</span><span>🔥 ${calcStreak(h.history)} дн.</span></div></div></div>`;
+        return `<div class="item ${done ? "done" : ""}"><button class="check-btn ${done ? "checked" : ""}" onclick="toggleHabitDay(${h.id},'${t}',event)">${checkSvg}</button><div class="item-body"><div class="item-title">${h.icon} ${h.title}</div><div class="item-meta"><span>🕒 ${h.time}</span><span>🔥 ${calcStreak(h.history)} дн.</span></div></div></div>`;
       }).join("");
     }
 
     function renderTasks() {
       const filtered = state.tasks.filter(t => taskFilter === "all" ? true : taskFilter === "done" ? t.done : !t.done);
-      const makeHtml = arr => arr.length ? arr.map(t => `<div class="item ${t.done ? "done" : ""}"><button class="check-btn ${t.done ? "checked" : ""}" onclick="toggleTask(${t.id})">${checkSvg}</button><div class="item-body"><div class="item-title">${t.title}</div><div class="item-meta">${t.time ? `<span>🕒 ${t.time}</span>` : ""}${t.priority === "high" ? `<span style="color:var(--orange)">● Высокий</span>` : ""}</div></div><button class="del-btn" onclick="deleteTask(${t.id})">×</button></div>`).join("") : `<div class="muted">Задач пока нет.</div>`;
+      const makeHtml = arr => arr.length ? arr.map(t => `<div class="item ${t.done ? "done" : ""}"><button class="check-btn ${t.done ? "checked" : ""}" onclick="toggleTask(${t.id},event)">${checkSvg}</button><div class="item-body"><div class="item-title">${t.title}</div><div class="item-meta">${t.time ? `<span>🕒 ${t.time}</span>` : ""}${t.priority === "high" ? `<span style="color:var(--orange)">● Высокий</span>` : ""}</div></div><button class="del-btn" onclick="deleteTask(${t.id})">×</button></div>`).join("") : `<div class="muted">Задач пока нет.</div>`;
       document.getElementById("tasksList").innerHTML = makeHtml(filtered);
       document.getElementById("overviewTasks").innerHTML = makeHtml(state.tasks.slice(0, 4));
       document.getElementById("focusTaskSelect").innerHTML = `<option value="">Без привязки к задаче</option>` + state.tasks.filter(t => !t.done).map(t => `<option>${t.title}</option>`).join("");
@@ -986,6 +1083,12 @@
       const tDone = state.tasks.filter(x => x.done).length;
       const total = state.habits.length + state.tasks.length, done = hDone + tDone;
       const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const xp = state.xp || 0;
+      const level = Math.floor(xp / 100) + 1;
+      const xpMod = xp % 100;
+      document.getElementById("xpFill").style.width = `${xpMod}%`;
+      document.getElementById("xpLabel").textContent = `Уровень ${level} · ${xp} XP (до след. ${100 - xpMod})`;
 
       document.getElementById("statHabits").textContent = `Привычки: ${hDone}/${state.habits.length}`;
       document.getElementById("statTasks").textContent = `Задачи: ${tDone}/${state.tasks.length}`;
@@ -1046,27 +1149,46 @@
       document.getElementById("timerDisplay").textContent = `${String(Math.floor(focusLeft / 60)).padStart(2, "0")}:${String(focusLeft % 60).padStart(2, "0")}`;
       document.getElementById("timerRing").style.strokeDashoffset = 666.02 * (1 - focusLeft / focusTotal);
     }
+    function setFocusMinutes(mins) {
+      clearInterval(focusInterval); focusInterval = null; document.body.classList.remove("focus-running");
+      document.getElementById("timerToggleBtn").textContent = "Старт";
+      document.getElementById("timerStatus").textContent = "Готов к фокусу";
+      focusTotal = Math.max(60, Math.min(180 * 60, mins * 60));
+      focusLeft = focusTotal;
+      document.getElementById("customMin").value = Math.round(focusTotal / 60);
+      updateTimerUI();
+    }
+    function applyCustomTime() {
+      const m = Number(document.getElementById("customMin").value) || 25;
+      document.querySelectorAll("#focusModes button").forEach(x => x.classList.remove("active"));
+      setFocusMinutes(m);
+    }
+    function adjustTimer(deltaMin) {
+      const nextMin = Math.max(1, Math.min(180, Math.ceil(focusLeft / 60) + deltaMin));
+      document.querySelectorAll("#focusModes button").forEach(x => x.classList.remove("active"));
+      setFocusMinutes(nextMin);
+    }
+
     document.querySelectorAll("#focusModes button").forEach(b => {
       b.onclick = () => {
-        clearInterval(focusInterval); focusInterval = null; document.body.classList.remove("focus-running");
-        document.getElementById("timerToggleBtn").textContent = "Старт";
-        document.getElementById("timerStatus").textContent = "Готов к фокусу";
         document.querySelectorAll("#focusModes button").forEach(x => x.classList.remove("active")); b.classList.add("active");
-        focusTotal = Number(b.dataset.min) * 60; focusLeft = focusTotal; updateTimerUI();
+        setFocusMinutes(Number(b.dataset.min));
       };
     });
-    document.getElementById("timerToggleBtn").onclick = () => {
+    document.getElementById("timerToggleBtn").onclick = (e) => {
       if (focusInterval) {
         clearInterval(focusInterval); focusInterval = null; document.body.classList.remove("focus-running");
         document.getElementById("timerToggleBtn").textContent = "Продолжить"; document.getElementById("timerStatus").textContent = "Пауза";
       } else {
         document.body.classList.add("focus-running");
+        spawnSparks(e.clientX, e.clientY, 10);
         document.getElementById("timerToggleBtn").textContent = "Пауза"; document.getElementById("timerStatus").textContent = "В фокусе...";
         focusInterval = setInterval(() => {
           focusLeft--;
           if (focusLeft <= 0) {
             clearInterval(focusInterval); focusInterval = null; focusLeft = 0; document.body.classList.remove("focus-running");
-            document.getElementById("timerToggleBtn").textContent = "Старт"; document.getElementById("timerStatus").textContent = "Сессия завершена!";
+            state.xp = (state.xp || 0) + 40; saveState(); renderOverview();
+            document.getElementById("timerToggleBtn").textContent = "Старт"; document.getElementById("timerStatus").textContent = "Сессия завершена! +40 XP";
             sendPush("Ритм • Фокус", "Таймер завершён — можно сделать перерыв.");
           }
           updateTimerUI();
