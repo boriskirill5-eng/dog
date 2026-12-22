@@ -1,4 +1,3 @@
-HTML
 <!DOCTYPE html>
 <html lang="ru" data-theme="dark">
 <head>
@@ -210,73 +209,65 @@ HTML
     .stats-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .stat-pill { padding: 6px 11px; border-radius: 999px; background: var(--pill-bg); font-size: 12px; font-weight: 500; }
 
-    /* Habit Tracker (Clean aligned layout) */
-    .habit-tracker-card {
-      position: relative; padding: 16px; border-radius: 22px;
+    /* Brand New Minimal Habits Tab */
+    .h-summary {
+      display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+      padding: 16px 18px; border-radius: 22px; background: var(--pill-bg); border: 1px solid var(--border);
+    }
+    .h-sum-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
+    [data-theme="light"] .h-sum-bar { background: rgba(0,0,0,0.08); }
+    .h-sum-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--green), var(--accent)); transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .habit-row {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px 16px; border-radius: 20px;
       background: rgba(255,255,255,0.035); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 12px; overflow: hidden;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
-    [data-theme="light"] .habit-tracker-card { background: rgba(0,0,0,0.02); }
-    .habit-tracker-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-
-    .habit-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .habit-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 200px; }
-    .habit-badge {
-      width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 21px;
-      background: color-mix(in srgb, var(--h-color) 18%, transparent);
-      border: 1px solid color-mix(in srgb, var(--h-color) 38%, transparent); flex-shrink: 0;
+    [data-theme="light"] .habit-row { background: rgba(0,0,0,0.025); }
+    .habit-row.is-done {
+      border-color: color-mix(in srgb, var(--h-color) 42%, transparent);
+      background: color-mix(in srgb, var(--h-color) 8%, transparent);
     }
-    .habit-title { font-size: 15px; font-weight: 650; letter-spacing: -0.015em; }
-    .habit-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .habit-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-
-    .today-pill-btn {
-      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-strong);
-      background: var(--pill-bg); color: var(--text); font-size: 12px; font-weight: 650;
-      cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+    .habit-row-main { display: flex; align-items: center; gap: 12px; }
+    .h-tap-btn {
+      width: 44px; height: 44px; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--h-color) 50%, transparent);
+      background: color-mix(in srgb, var(--h-color) 14%, transparent); color: var(--text);
+      font-size: 20px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
     }
-    .today-pill-btn.done {
+    .h-tap-btn:active { transform: scale(0.88); }
+    .habit-row.is-done .h-tap-btn {
       background: var(--h-color); border-color: var(--h-color); color: #fff;
-      box-shadow: 0 6px 18px color-mix(in srgb, var(--h-color) 42%, transparent);
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--h-color) 45%, transparent);
     }
+    .h-info { flex: 1; min-width: 0; }
+    .h-name { font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .h-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; display: flex; gap: 8px; align-items: center; }
 
-    .week-strip {
-      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
-      padding: 8px; border-radius: 16px; background: rgba(0,0,0,0.16); border: 1px solid var(--border);
+    .h-week-dots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .h-dot-btn {
+      height: 30px; border-radius: 10px; border: 1px solid var(--border); background: transparent;
+      color: var(--text-muted); font-size: 11px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
     }
-    [data-theme="light"] .week-strip { background: rgba(0,0,0,0.035); }
-    .week-day {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      padding: 6px 2px; border-radius: 12px; border: none; background: transparent;
-      color: var(--text-muted); cursor: pointer; min-width: 0;
-    }
-    .week-day span { font-size: 10px; text-transform: uppercase; }
-    .week-day strong {
-      width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
-      font-size: 12px; border: 1px solid var(--border-strong); color: var(--text);
-      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .week-day.done strong {
-      background: var(--h-color); border-color: var(--h-color); color: #fff;
-      transform: scale(1.06); box-shadow: 0 4px 12px color-mix(in srgb, var(--h-color) 45%, transparent);
-    }
-    .week-day.today strong { outline: 2px solid var(--text); outline-offset: 1px; }
+    .h-dot-btn:active { transform: scale(0.9); }
+    .h-dot-btn.done { background: var(--h-color); border-color: var(--h-color); color: #fff; }
+    .h-dot-btn.today { outline: 1.5px solid var(--text); outline-offset: -1px; }
 
-    .matrix-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); }
-    .matrix-28 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-    @media (min-width: 520px) { .matrix-28 { grid-template-columns: repeat(14, minmax(0, 1fr)); } }
-    .m-cell {
-      height: 18px; border-radius: 6px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.03); cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
+    .h-month-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+    @media (min-width: 560px) { .h-month-grid { grid-template-columns: repeat(15, minmax(0, 1fr)); } }
+    .h-m-sq {
+      aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); cursor: pointer; transition: transform 0.14s ease;
     }
-    .m-cell:hover { transform: scaleY(1.15); }
-    .m-cell.done { background: var(--h-color); border-color: var(--h-color); opacity: 0.92; }
-    .m-cell.today { outline: 1.5px solid var(--text); }
+    .h-m-sq:hover { transform: scale(1.18); }
+    .h-m-sq.done { background: var(--h-color); border-color: var(--h-color); }
+    .h-m-sq.today { outline: 1.5px solid var(--text); }
 
     .streak-chip {
-      padding: 5px 9px; border-radius: 999px; font-size: 12px; font-weight: 650;
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: var(--pill-bg); display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
     }
     .streak-chip.hot { animation: streakPulse 2.4s ease-in-out infinite; color: var(--orange); }
@@ -541,17 +532,32 @@ HTML
           </div>
         </section>
 
-        <!-- 1: Привычки -->
+        <!-- 1: Привычки (полностью переделано) -->
         <section class="page">
           <div class="page-inner">
             <div class="card">
               <div class="section-head" style="flex-wrap:wrap;">
                 <div>
-                  <h2>Habit Tracker</h2>
-                  <div class="muted">Недельная лента + 28-дневная матрица</div>
+                  <h2>Привычки</h2>
+                  <div class="muted">Нажимай на иконку, чтобы отметить сегодня</div>
                 </div>
-                <button class="btn btn-primary" style="padding:8px 14px;font-size:13px;" onclick="openModal('habitModal')">+ Привычка</button>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <div class="seg" id="habitViewSeg">
+                    <button class="active" data-v="week">Неделя</button>
+                    <button data-v="month">30 дней</button>
+                  </div>
+                  <button class="btn btn-primary" style="padding:8px 14px;font-size:13px;" onclick="openModal('habitModal')">+ Новая</button>
+                </div>
               </div>
+
+              <div class="h-summary" style="margin-bottom:14px;">
+                <div>
+                  <div style="font-size:14px;font-weight:650;" id="hSumTitle">Сегодня 0 из 0</div>
+                  <div class="h-sum-bar"><div class="h-sum-fill" id="hSumFill" style="width:0%;"></div></div>
+                </div>
+                <div class="streak-chip hot" id="hBestStreak">🔥 0 дн.</div>
+              </div>
+
               <div class="list" id="habitsTrackerList"></div>
             </div>
           </div>
@@ -768,7 +774,7 @@ HTML
   </div>
 
   <script>
-    const STORE_KEY = "rhythm_app_v7";
+    const STORE_KEY = "rhythm_app_v8";
     const isoOffset = (offsetDays = 0) => {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
@@ -802,6 +808,7 @@ HTML
       turbo: false,
       vibeIdx: 0,
       xp: 0,
+      habitView: "week",
       habits: [
         { id: 1, icon: "🌙", title: "Подготовка ко сну", time: "23:30", remind: 30, color: "#bf5af2", history: [isoOffset(-2), isoOffset(-1)] },
         { id: 2, icon: "💧", title: "Вода 2 л", time: "09:00", remind: 0, color: "#0a84ff", history: [isoOffset(-3), isoOffset(-2), isoOffset(-1)] },
@@ -922,6 +929,16 @@ HTML
       };
     });
 
+    document.querySelectorAll("#habitViewSeg button").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll("#habitViewSeg button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        state.habitView = b.dataset.v;
+        saveState();
+        renderHabits();
+      };
+    });
+
     function calcStreak(history) {
       const set = new Set(history || []);
       let s = 0, offset = 0;
@@ -1014,47 +1031,46 @@ HTML
 
     function renderHabits() {
       const t = todayISO();
-      const week7 = Array.from({ length: 7 }, (_, i) => isoOffset(i - 6));
-      const matrix28 = Array.from({ length: 28 }, (_, i) => isoOffset(i - 27));
+      const view = state.habitView || "week";
+      document.querySelectorAll("#habitViewSeg button").forEach(b => b.classList.toggle("active", b.dataset.v === view));
+
+      const doneTodayCount = state.habits.filter(h => (h.history || []).includes(t)).length;
+      const totalHabits = state.habits.length;
+      const pctToday = totalHabits ? Math.round((doneTodayCount / totalHabits) * 100) : 0;
+      const bestStreak = state.habits.reduce((m, h) => Math.max(m, calcStreak(h.history)), 0);
+      document.getElementById("hSumTitle").textContent = `Сегодня ${doneTodayCount} из ${totalHabits} (${pctToday}%)`;
+      document.getElementById("hSumFill").style.width = `${pctToday}%`;
+      document.getElementById("hBestStreak").textContent = `🔥 ${bestStreak} дн.`;
+
+      const days7 = Array.from({ length: 7 }, (_, i) => isoOffset(i - 6));
+      const days30 = Array.from({ length: 30 }, (_, i) => isoOffset(i - 29));
       const dayNames = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 
       document.getElementById("habitsTrackerList").innerHTML = state.habits.map(h => {
         const hist = new Set(h.history || []);
         const doneToday = hist.has(t);
         const streak = calcStreak(h.history);
-        const done28 = matrix28.filter(d => hist.has(d)).length;
-        const pct28 = Math.round((done28 / 28) * 100);
 
-        const strip = week7.map(d => {
-          const dt = new Date(d + "T12:00:00");
-          const done = hist.has(d);
-          return `<button class="week-day ${done ? "done" : ""} ${d === t ? "today" : ""}" title="${d}" onclick="toggleHabitDay(${h.id},'${d}',event)">
-            <span>${dayNames[dt.getDay()]}</span>
-            <strong>${done ? "✓" : dt.getDate()}</strong>
-          </button>`;
-        }).join("");
-
-        const cells = matrix28.map(d => `<button class="m-cell ${hist.has(d) ? "done" : ""} ${d === t ? "today" : ""}" title="${d}" onclick="toggleHabitDay(${h.id},'${d}',event)"></button>`).join("");
+        const bottomGrid = view === "week"
+          ? `<div class="h-week-dots">${days7.map(d => {
+              const dt = new Date(d + "T12:00:00");
+              const isD = hist.has(d);
+              return `<button class="h-dot-btn ${isD ? "done" : ""} ${d === t ? "today" : ""}" title="${d}" onclick="toggleHabitDay(${h.id},'${d}',event)">${isD ? "✓" : dayNames[dt.getDay()]}</button>`;
+            }).join("")}</div>`
+          : `<div class="h-month-grid">${days30.map(d => `<button class="h-m-sq ${hist.has(d) ? "done" : ""} ${d === t ? "today" : ""}" title="${d}" onclick="toggleHabitDay(${h.id},'${d}',event)"></button>`).join("")}</div>`;
 
         return `
-          <div class="habit-tracker-card" style="--h-color:${h.color};">
-            <div class="habit-header">
-              <div class="habit-identity">
-                <div class="habit-badge">${h.icon}</div>
-                <div style="min-width:0;">
-                  <div class="habit-title">${h.title}</div>
-                  <div class="habit-sub">🕒 ${h.time} · ${h.remind ? `за ${h.remind} мин` : "без пуша"} · ${pct28}% за 28 дн.</div>
-                </div>
+          <div class="habit-row ${doneToday ? "is-done" : ""}" style="--h-color:${h.color};">
+            <div class="habit-row-main">
+              <button class="h-tap-btn" onclick="toggleHabitDay(${h.id},'${t}',event)" title="Отметить сегодня">${doneToday ? "✓" : h.icon}</button>
+              <div class="h-info">
+                <div class="h-name">${h.title}</div>
+                <div class="h-meta"><span>🕒 ${h.time}</span><span>${h.remind ? `за ${h.remind} мин` : "без пуша"}</span></div>
               </div>
-              <div class="habit-controls">
-                <span class="streak-chip ${streak >= 3 ? "hot" : ""}">🔥 ${streak}</span>
-                <button class="today-pill-btn ${doneToday ? "done" : ""}" onclick="toggleHabitDay(${h.id},'${t}',event)">${doneToday ? "Готово" : "Отметить"}</button>
-                <button class="del-btn" onclick="deleteHabit(${h.id})">×</button>
-              </div>
+              <span class="streak-chip ${streak >= 3 ? "hot" : ""}">🔥 ${streak}</span>
+              <button class="del-btn" onclick="deleteHabit(${h.id})">×</button>
             </div>
-            <div class="week-strip">${strip}</div>
-            <div class="matrix-head"><span>28 дней</span><span>${done28}/28</span></div>
-            <div class="matrix-28">${cells}</div>
+            ${bottomGrid}
           </div>`;
       }).join("") || `<div class="muted">Добавь первую привычку.</div>`;
 
